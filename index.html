@@ -196,4 +196,18 @@ tailwind.config = {
       </div>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-4
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Texto normal</label>
+          <textarea id="ai-cover" class="w-full h-32 bg-darker border border-slate-700 rounded-xl p-3 text-sm resize-none outline-none focus:border-blue-500" placeholder="Ex.: Olá, preciso que você analise isto..."></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-blue-300 mb-2">Segredo que a IA deve receber</label>
+          <textarea id="ai-secret" class="w-full h-32 bg-darker border border-blue-500/30 rounded-xl p-3 text-sm resize-none outline-none focus:border-blue-500" placeholder="Digite aqui o conteúdo secreto"></textarea>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2 mt-4">
+        <button id="ai-generate-btn" class="bg-blue-600 hover:bg-blue-700 rounded-xl px-4 py-3 font-bold text-sm"><i class="fa-solid fa-wand-magic-sparkles mr-2"></i>Gerar mensagem para IA</button>
+        <button id="ai-copy-btn" class="bg-slate-800 hover:bg-slate-700 rounded-xl px-4 py-3 font-semibold text-sm"><i class="fa-regular fa-copy mr-2"></i>Copiar para IA</button>
+      </div>
+      <textarea id="ai-result" readonly class="mt-4 w-full h-40 bg-black/30 border border-slate-700 rounded-xl p-3 mono text-sm resize-none" placeholder="A mensagem compatível com IA aparecerá aqui..."></textarea>
+      <div class="mt-3 text-xs text-slate-500">
+        Importante: não existe uma forma garantida de deixar texto totalmente invisível e, ao mesmo time I'm at token limit...
