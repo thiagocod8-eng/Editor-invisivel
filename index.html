@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0f19">
+<title>GhostText Pro Suite — Enhanced</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        darker:'#080c14',
+        darkSurface:'#101827',
+        cardSurface:'#182235'
+      }
+    }
+  }
+}
+</script>
+<style>
+  *{box-sizing:border-box}
+  ::-webkit-scrollbar{width:8px;height:8px}
+  ::-webkit-scrollbar-track{background:#0f1725}
+  ::-webkit-scrollbar-thumb{background:#334155;border-radius:999px}
+  body{background:
+    radial-gradient(circle at 10% 0%,rgba(59,130,246,.12),transparent 30%),
+    radial-gradient(circle at 90% 10%,rgba(168,85,247,.11),transparent 28%),
+    #080c14}
+  textarea,input,select,button{font:inherit}
+  .glass{background:rgba(16,24,39,.82);backdrop-filter:blur(14px)}
+  .char-tag{
+    display:inline-flex;align-items:center;
+    background:rgba(239,68,68,.16);color:#fca5a5;
+    border:1px solid rgba(239,68,68,.35);
+    font:700 11px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;
+    padding:2px 5px;border-radius:6px;margin:0 2px;
+    cursor:help;vertical-align:middle
+  }
+  .stat-card{transition:transform .18s ease,border-color .18s ease}
+  .stat-card:hover{transform:translateY(-2px);border-color:#475569}
+  .drop-zone.drag{border-color:#60a5fa;background:rgba(37,99,235,.08)}
+  .tab-active{background:#2563eb!important;color:#fff!important;box-shadow:0 8px 22px rgba(37,99,235,.16)}
+  .toast{opacity:0;transform:translate(-50%,16px);pointer-events:none;transition:.25s ease}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
+  .kbd{font:600 10px ui-monospace,SFMono-Regular,Menlo,monospace;padding:2px 5px;border:1px solid #334155;border-bottom-width:2px;border-radius:5px;color:#94a3b8}
+  .hide-scrollbar::-webkit-scrollbar{display:none}
+</style>
+</head>
+<body class="text-gray-100 min-h-screen font-sans antialiased pb-16">
+
+<div class="max-w-7xl mx-auto px-4 py-6 md:py-10">
+  <header class="text-center mb-7">
+    <div class="inline-flex items-center gap-2 rounded-full border border-blue-500/20 bg-blue-500/10 px-3 py-1 text-xs text-blue-300 mb-3">
+      <i class="fa-solid fa-shield-halved"></i> versão reforçada • sem servidor
+    </div>
+    <h1 class="text-3xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-500">
+      <i class="fa-solid fa-user-secret mr-2"></i>GhostText Pro
+    </h1>
+    <p class="text-gray-400 max-w-3xl mx-auto mt-3 text-sm md:text-base">
+      Detector Unicode, removedor de invisíveis, esteganografia com AES-GCM e gerador de nicks.
+      Tudo roda localmente no navegador.
+    </p>
+  </header>
+
+  <div class="flex justify-center mb-6 border-b border-slate-800">
+    <div class="flex gap-2 overflow-x-auto pb-2 hide-scrollbar">
+      <button class="tab-btn tab-active px-4 py-2.5 rounded-xl font-semibold text-sm whitespace-nowrap" data-tab="xray">
+        <i class="fa-solid fa-magnifying-glass mr-2"></i>Raio-X
+      </button>
+      <button class="tab-btn bg-slate-800 text-slate-400 px-4 py-2.5 rounded-xl font-semibold text-sm whitespace-nowrap" data-tab="stego">
+        <i class="fa-solid fa-mask mr-2"></i>Mensagem Secreta
+      </button>
+      <button class="tab-btn bg-slate-800 text-slate-400 px-4 py-2.5 rounded-xl font-semibold text-sm whitespace-nowrap" data-tab="nicks">
+        <i class="fa-solid fa-gamepad mr-2"></i>Gerador de Nicks
+      </button>
+      <button class="tab-btn bg-slate-800 text-slate-400 px-4 py-2.5 rounded-xl font-semibold text-sm whitespace-nowrap" data-tab="tools">
+        <i class="fa-solid fa-toolbox mr-2"></i>Ferramentas
+      </button>
+    </div>
+  </div>
+
+  <!-- X-RAY -->
+  <section id="tab-xray" class="tab-content space-y-5">
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+      <div class="stat-card glass rounded-2xl border border-slate-800 p-4"><div class="text-xs text-slate-400">Caracteres</div><div id="stat-total" class="text-2xl font-black mt-1">0</div></div>
+      <div class="stat-card glass rounded-2xl border border-slate-800 p-4"><div class="text-xs text-slate-400">Invisíveis</div><div id="stat-invisible" class="text-2xl font-black text-red-400 mt-1">0</div></div>
+      <div class="stat-card glass rounded-2xl border border-slate-800 p-4"><div class="text-xs text-slate-400">Espaços</div><div id="stat-spaces" class="text-2xl font-black text-cyan-400 mt-1">0</div></div>
+      <div class="stat-card glass rounded-2xl border border-slate-800 p-4"><div class="text-xs text-slate-400">Linhas</div><div id="stat-lines" class="text-2xl font-black text-emerald-400 mt-1">0</div></div>
+      <div class="stat-card glass rounded-2xl border border-slate-800 p-4"><div class="text-xs text-slate-400">Unicode</div><div id="stat-unicode" class="text-2xl font-black text-purple-400 mt-1">0%</div></div>
+    </div>
+
+    <div class="glass rounded-2xl p-4 border border-slate-800 flex flex-col lg:flex-row gap-3">
+      <select id="insert-select" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm outline-none focus:border-blue-500"></select>
+      <div class="flex flex-wrap gap-2">
+        <button id="insert-btn" class="px-4 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 font-bold text-sm"><i class="fa-solid fa-plus mr-2"></i>Inserir no cursor</button>
+        <button id="remove-btn" class="px-4 py-3 rounded-xl bg-red-500/10 text-red-300 border border-red-500/20 hover:bg-red-500/20 font-bold text-sm"><i class="fa-solid fa-eraser mr-2"></i>Remover invisíveis</button>
+        <button id="normalize-btn" class="px-4 py-3 rounded-xl bg-purple-500/10 text-purple-300 border border-purple-500/20 hover:bg-purple-500/20 font-bold text-sm"><i class="fa-solid fa-broom mr-2"></i>Normalizar</button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div id="drop-zone" class="drop-zone flex flex-col h-[520px] glass rounded-2xl border border-slate-800 overflow-hidden">
+        <div class="flex items-center justify-between bg-slate-900/80 px-4 py-3 border-b border-slate-800">
+          <span class="font-semibold text-sm"><i class="fa-solid fa-pen-to-square text-blue-400 mr-2"></i>Texto de entrada</span>
+          <div class="flex gap-1">
+            <button id="sample-btn" class="text-xs text-slate-400 hover:text-white px-2 py-1 rounded">Exemplo</button>
+            <button id="clear-btn" class="text-xs text-red-400 hover:text-red-300 px-2 py-1 rounded">Limpar</button>
+            <button id="copy-raw-btn" class="p-2 text-slate-400 hover:text-white" title="Copiar"><i class="fa-regular fa-copy"></i></button>
+          </div>
+        </div>
+        <textarea id="raw-input" class="flex-1 w-full bg-transparent p-4 resize-none outline-none text-sm leading-6" placeholder="Digite, cole ou arraste um arquivo .txt aqui..." spellcheck="false"></textarea>
+        <div class="px-4 py-2 border-t border-slate-800 text-[11px] text-slate-500 flex justify-between">
+          <span>Arraste um .txt para importar</span><span><span class="kbd">Ctrl</span> + <span class="kbd">Enter</span> analisa</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col h-[520px] glass rounded-2xl border border-slate-800 overflow-hidden">
+        <div class="flex items-center justify-between bg-slate-900/80 px-4 py-3 border-b border-slate-800">
+          <span class="font-semibold text-sm text-red-300"><i class="fa-solid fa-radiation mr-2"></i>Visor de Raio-X</span>
+          <button id="copy-xray-btn" class="text-xs text-slate-400 hover:text-white">Copiar diagnóstico</button>
+        </div>
+        <div id="xray-output" class="flex-1 p-4 overflow-y-auto whitespace-pre-wrap break-words mono text-sm leading-7 bg-black/20"></div>
+        <div class="border-t border-slate-800 p-3">
+          <div class="text-xs text-slate-400 mb-2">Caracteres detectados</div>
+          <div id="char-summary" class="flex flex-wrap gap-2 min-h-8"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass rounded-2xl border border-slate-800 overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-800 font-semibold text-sm">Tabela de ocorrências</div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-900/70 text-slate-400 text-xs uppercase"><tr><th class="px-4 py-3">Posição</th><th class="px-4 py-3">Nome</th><th class="px-4 py-3">Código</th><th class="px-4 py-3">Descrição</th></tr></thead>
+          <tbody id="occurrence-table" class="divide-y divide-slate-800"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEGO -->
+  <section id="tab-stego" class="tab-content hidden space-y-5">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div class="glass rounded-2xl border border-slate-800 overflow-hidden">
+        <div class="px-5 py-4 bg-slate-900/80 border-b border-slate-800">
+          <h2 class="font-bold"><i class="fa-solid fa-lock text-purple-400 mr-2"></i>Esconder mensagem</h2>
+          <p class="text-xs text-slate-500 mt-1">AES-GCM + PBKDF2 quando houver senha. Sem senha, usa checksum e codificação reversível.</p>
+        </div>
+        <div class="p-5 space-y-4">
+          <input id="cover-text" class="w-full bg-darker border border-slate-700 rounded-xl p-3 text-sm outline-none focus:border-purple-500" placeholder="Texto de fachada">
+          <textarea id="secret-text" class="w-full h-32 bg-darker border border-slate-700 rounded-xl p-3 text-sm resize-none outline-none focus:border-purple-500" placeholder="Mensagem secreta"></textarea>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <input id="stego-password" type="password" class="bg-darker border border-slate-700 rounded-xl p-3 text-sm outline-none focus:border-purple-500" placeholder="Senha opcional">
+            <select id="carrier-mode" class="bg-darker border border-slate-700 rounded-xl p-3 text-sm outline-none focus:border-purple-500">
+              <option value="after-first">Inserir após o 1º caractere</option>
+              <option value="after-end">Inserir no final</option>
+            </select>
+          </div>
+          <button id="hide-btn" class="w-full bg-purple-600 hover:bg-purple-700 rounded-xl p-3 font-bold"><i class="fa-solid fa-wand-magic-sparkles mr-2"></i>Gerar texto camuflado</button>
+          <textarea id="stego-result" readonly class="w-full h-28 bg-black/30 border border-slate-700 rounded-xl p-3 mono text-sm resize-none" placeholder="Resultado..."></textarea>
+          <div class="flex gap-2">
+            <button id="copy-stego-btn" class="flex-1 bg-slate-800 hover:bg-slate-700 rounded-xl p-3 font-semibold text-sm"><i class="fa-regular fa-copy mr-2"></i>Copiar</button>
+            <button id="save-stego-btn" class="bg-slate-800 hover:bg-slate-700 rounded-xl px-4" title="Salvar como TXT"><i class="fa-solid fa-download"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass rounded-2xl border border-slate-800 overflow-hidden">
+        <div class="px-5 py-4 bg-slate-900/80 border-b border-slate-800">
+          <h2 class="font-bold"><i class="fa-solid fa-unlock text-emerald-400 mr-2"></i>Revelar mensagem</h2>
+          <p class="text-xs text-slate-500 mt-1">Detecta automaticamente o payload invisível do GhostText.</p>
+        </div>
+        <div class="p-5 space-y-4">
+          <textarea id="text-to-decode" class="w-full h-40 bg-darker border border-slate-700 rounded-xl p-3 text-sm resize-none outline-none focus:border-emerald-500" placeholder="Cole o texto camuflado"></textarea>
+          <input id="decode-password" type="password" class="w-full bg-darker border border-slate-700 rounded-xl p-3 text-sm outline-none focus:border-emerald-500" placeholder="Senha, se usada">
+          <button id="reveal-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 rounded-xl p-3 font-bold"><i class="fa-solid fa-eye mr-2"></i>Extrair segredo</button>
+          <textarea id="revealed-result" readonly class="w-full h-40 bg-black/30 border border-emerald-900/60 rounded-xl p-3 text-emerald-300 mono text-sm resize-none" placeholder="Mensagem revelada..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass rounded-2xl border border-blue-500/20 p-5 bg-blue-500/5">
+      <div class="flex items-start justify-between gap-4 mb-4">
+        <div>
+          <h2 class="font-bold"><i class="fa-solid fa-robot text-blue-400 mr-2"></i>Modo compatível com IAs</h2>
+          <p class="text-xs text-slate-400 mt-1">
+            IAs podem ignorar caracteres invisíveis. Este modo cria um bloco textual explícito que continua legível para modelos e plataformas de chat.
+          </p>
+        </div>
+        <span class="text-[10px] px-2 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-300 whitespace-nowrap">AI-SAFE</span>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-4
